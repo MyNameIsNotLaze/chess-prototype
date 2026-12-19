@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChessArena — Play, Puzzles &amp; Analysis</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-theme="classic">
+  <div class="app-shell">
+    <!-- Left Navigation Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="28" height="28">
+            <path d="M16 4c-2.2 0-4 1.8-4 4 0 1.2.5 2.3 1.4 3-2 1.2-3.4 3.4-3.4 6 0 1.8.7 3.4 1.8 4.6C8.8 22.8 6.5 25.5 6 28h20c-.5-2.5-2.8-5.2-5.8-6.4 1.1-1.2 1.8-2.8 1.8-4.6 0-2.6-1.4-4.8-3.4-6 .9-.7 1.4-1.8 1.4-3 0-2.2-1.8-4-4-4z" fill="#81b64c"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">ChessArena</span>
+          <span class="brand-sub">Fun &amp; Testing Edition</span>
+        </div>
+      </div>
+
+      <nav class="nav-list" aria-label="Main Navigation">
+        <button class="nav-btn active" data-mode="play">
+          <span class="nav-icon">♟</span>
+          <span>Play</span>
+        </button>
+        <button class="nav-btn" data-mode="puzzles">
+          <span class="nav-icon">🧩</span>
+          <span>Puzzles</span>
+        </button>
+        <button class="nav-btn" data-mode="analysis">
+          <span class="nav-icon">📊</span>
+          <span>Analysis</span>
+        </button>
+        <button class="nav-btn" data-mode="testlab">
+          <span class="nav-icon">🧪</span>
+          <span>Test Lab</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="setting-row">
+          <label for="themeSelect">Board Theme</label>
+          <select id="themeSelect">
+            <option value="classic">Green (Classic)</option>
+            <option value="walnut">Walnut Wood</option>
+            <option value="blue">Tournament Blue</option>
+            <option value="slate">Midnight Slate</option>
+          </select>
+        </div>
+        <div class="quick-toggles">
+          <button id="toggleSoundBtn" class="ghost-btn" title="Toggle Sound">🔊 Sound On</button>
+          <button id="toggleEvalBtn" class="ghost-btn" title="Toggle Eval Bar">📊 Eval Bar</button>
+          <button id="toggleCoordsBtn" class="ghost-btn" title="Toggle Coordinates">🔤 Coords</button>
+          <button id="flipBoardSideBtn" class="ghost-btn" title="Flip Board">⇅ Flip</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Center Board Stage -->
+    <main class="board-stage">
+      <div class="board-layout">
+        <!-- Evaluation Bar -->
+        <div id="evalBarWrap" class="eval-bar-wrap" title="Engine Evaluation">
+          <div class="eval-bar">
+            <div id="evalBlackFill" class="eval-black-fill" style="height: 50%"></div>
+            <div id="evalScoreLabel" class="eval-score-label">0.0</div>
+          </div>
+        </div>
+
+        <div class="board-column">
+          <!-- Top Player Bar -->
+          <div id="topPlayerBar" class="player-bar">
+            <div class="player-info">
+              <div id="topAvatar" class="avatar">N</div>
+              <div class="player-meta">
+                <div class="player-name-row">
+                  <span id="topName" class="player-name">Nelson</span>
+                  <span id="topRating" class="rating-pill">1300</span>
+                  <span id="topThinkBadge" class="thinking-badge hidden">thinking…</span>
+                </div>
+                <div id="topCaptured" class="captured-row"></div>
+              </div>
+            </div>
+            <div id="topClock" class="clock-box">--:--</div>
+          </div>
+
+          <!-- Chessboard Container -->
+          <div class="board-wrapper" id="boardWrapper">
+            <div id="chessBoard" class="chess-board" role="grid" aria-label="Chessboard"></div>
+            <svg id="arrowLayer" class="arrow-layer" viewBox="0 0 800 800" preserveAspectRatio="none"></svg>
+
+            <!-- Promotion Modal -->
+            <div id="promoModal" class="promo-modal hidden">
+              <div class="promo-card">
+                <div class="promo-title">Promote Pawn</div>
+                <div id="promoChoices" class="promo-choices"></div>
+              </div>
+            </div>
+
+            <!-- Game Over Overlay -->
+            <div id="gameOverBanner" class="game-over-banner hidden">
+              <div class="game-over-card">
+                <div id="gameOverTitle" class="game-over-title">Checkmate!</div>
+                <div id="gameOverSubtitle" class="game-over-sub">White wins</div>
+                <div class="game-over-actions">
+                  <button id="bannerRematchBtn" class="primary-btn">Rematch</button>
+                  <button id="bannerAnalyzeBtn" class="secondary-btn">Analyze Game</button>
+                  <button id="bannerDismissBtn" class="ghost-btn">View Board</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Player Bar -->
+          <div id="bottomPlayerBar" class="player-bar">
+            <div class="player-info">
+              <div id="bottomAvatar" class="avatar avatar-you">Y</div>
+              <div class="player-meta">
+                <div class="player-name-row">
+                  <span id="bottomName" class="player-name">You</span>
+                  <span id="bottomRating" class="rating-pill">1200</span>
+                </div>
+                <div id="bottomCaptured" class="captured-row"></div>
+              </div>
+            </div>
+            <div id="bottomClock" class="clock-box active">--:--</div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Right Control & Notation Panel -->
+    <aside class="side-panel">
+      <!-- PLAY PANEL -->
+      <section id="panel-play" class="panel-section active">
+        <div class="panel-header">
+          <h2>Play Chess</h2>
+          <span id="playStatusBadge" class="status-pill">Ready</span>
+        </div>
+
+        <div id="setupCard" class="card">
+          <div class="segmented" role="group" aria-label="Opponent type">
+            <button class="seg-btn active" data-opponent="bot">vs Bots</button>
+            <button class="seg-btn" data-opponent="local">Pass &amp; Play</button>
+          </div>
+
+          <div id="botPickerGroup" class="form-group">
+            <label>Choose Bot</label>
+            <div id="botList" class="bot-list"></div>
+          </div>
+
+          <div class="form-group">
+            <label>Time Control</label>
+            <div id="timeControlGrid" class="pill-grid">
+              <button class="pill-btn" data-time="60" data-inc="0">1 min</button>
+              <button class="pill-btn" data-time="180" data-inc="2">3 | 2</button>
+              <button class="pill-btn active" data-time="300" data-inc="0">5 min</button>
+              <button class="pill-btn" data-time="600" data-inc="0">10 min</button>
+              <button class="pill-btn" data-time="0" data-inc="0">Unlimited</button>
+            </div>
+          </div>
+
+          <div id="playAsGroup" class="form-group">
+            <label>Play As</label>
+            <div id="colorChoiceGrid" class="pill-grid three">
+              <button class="pill-btn active" data-color="w">♔ White</button>
+              <button class="pill-btn" data-color="random">🎲 Random</button>
+              <button class="pill-btn" data-color="b">♚ Black</button>
+            </div>
+          </div>
+
+          <button id="startGameBtn" class="primary-btn full-width">Play</button>
+        </div>
+
+        <!-- Live Move List & Game Controls -->
+        <div class="card grow-card">
+          <div class="move-header">
+            <span>Moves</span>
+            <div class="nav-controls">
+              <button id="btnFirstMove" class="icon-btn" title="First move">|&lt;</button>
+              <button id="btnPrevMove" class="icon-btn" title="Previous move">&lt;</button>
+              <button id="btnNextMove" class="icon-btn" title="Next move">&gt;</button>
+              <button id="btnLastMove" class="icon-btn" title="Latest move">&gt;|</button>
+            </div>
+          </div>
+          <div id="playMoveList" class="move-list"></div>
+
+          <div class="game-actions">
+            <button id="takebackBtn" class="secondary-btn">↩ Takeback</button>
+            <button id="resignBtn" class="danger-btn">🏳 Resign</button>
+            <button id="newGameFocusBtn" class="ghost-btn">New Game</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PUZZLES PANEL -->
+      <section id="panel-puzzles" class="panel-section">
+        <div class="panel-header">
+          <h2>Tactical Puzzles</h2>
+          <span id="puzzleStreakBadge" class="status-pill green">🔥 Streak: 0</span>
+        </div>
+
+        <div class="card">
+          <div class="puzzle-meta-row">
+            <div>
+              <div id="puzzleTitle" class="puzzle-title">Back Rank Strike</div>
+              <div id="puzzleThemes" class="theme-tags"></div>
+            </div>
+            <div class="puzzle-rating-box">
+              <span class="muted">Puzzle</span>
+              <strong id="puzzleRating">650</strong>
+            </div>
+          </div>
+
+          <div id="puzzleStatusBox" class="callout info">White to move — find the winning tactic!</div>
+          <div id="puzzleHintBox" class="callout hint hidden"></div>
+
+          <div class="puzzle-controls">
+            <button id="puzzleHintBtn" class="secondary-btn">💡 Hint</button>
+            <button id="puzzleSolutionBtn" class="ghost-btn">👁 Solution</button>
+            <button id="puzzleRetryBtn" class="ghost-btn">↻ Retry</button>
+            <button id="puzzleNextBtn" class="primary-btn">Next →</button>
+          </div>
+        </div>
+
+        <div class="card grow-card">
+          <div class="move-header">
+            <span>Puzzle Line</span>
+            <span id="puzzleProgress" class="muted">1 / 8</span>
+          </div>
+          <div id="puzzleMoveList" class="move-list"></div>
+        </div>
+      </section>
+
+      <!-- ANALYSIS PANEL -->
+      <section id="panel-analysis" class="panel-section">
+        <div class="panel-header">
+          <h2>Analysis Board</h2>
+          <span id="analysisEvalBadge" class="status-pill">0.00</span>
+        </div>
+
+        <div class="card">
+          <div class="analysis-summary">
+            <div>
+              <div class="muted">Engine Best Move</div>
+              <div id="analysisBestMove" class="best-move-text">Calculating…</div>
+            </div>
+            <div class="analysis-depth">
+              <label for="analysisDepthSelect">Depth</label>
+              <select id="analysisDepthSelect">
+                <option value="2">Depth 2 (Fast)</option>
+                <option value="3" selected>Depth 3 (Balanced)</option>
+                <option value="4">Depth 4 (Deep)</option>
+              </select>
+            </div>
+          </div>
+          <div class="analysis-toggles">
+            <label class="checkbox-label">
+              <input type="checkbox" id="showBestArrowCheck" checked />
+              Show Best Move Arrow
+            </label>
+            <button id="analysisResetBtn" class="ghost-btn">Start Position</button>
+          </div>
+        </div>
+
+        <div class="card grow-card">
+          <div class="move-header">
+            <span>Move History</span>
+            <div class="nav-controls">
+              <button id="anFirstBtn" class="icon-btn">|&lt;</button>
+              <button id="anPrevBtn" class="icon-btn">&lt;</button>
+              <button id="anNextBtn" class="icon-btn">&gt;</button>
+              <button id="anLastBtn" class="icon-btn">&gt;|</button>
+            </div>
+          </div>
+          <div id="analysisMoveList" class="move-list"></div>
+        </div>
+      </section>
+
+      <!-- TEST LAB PANEL -->
+      <section id="panel-testlab" class="panel-section">
+        <div class="panel-header">
+          <h2>Testing &amp; Sandbox Lab</h2>
+          <span class="status-pill">Tools</span>
+        </div>
+
+        <div class="card">
+          <div class="form-group">
+            <label for="fenInput">Position FEN</label>
+            <div class="input-row">
+              <input id="fenInput" type="text" spellcheck="false" />
+              <button id="loadFenBtn" class="primary-btn">Load</button>
+              <button id="copyFenBtn" class="secondary-btn">Copy</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Preset Test Positions</label>
+            <div id="presetPositionsGrid" class="preset-grid"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="form-group">
+            <label for="pgnInput">PGN Import / Export</label>
+            <textarea id="pgnInput" rows="4" placeholder="Paste PGN here or export current game..."></textarea>
+            <div class="input-row">
+              <button id="loadPgnBtn" class="primary-btn">Load PGN</button>
+              <button id="exportPgnBtn" class="secondary-btn">Export Current</button>
+              <button id="copyPgnBtn" class="ghost-btn">Copy</button>
+            </div>
+            <div id="famousPgnGrid" class="preset-grid"></div>
+          </div>
+        </div>
+
+        <div class="card grow-card">
+          <div class="move-header">
+            <span>Rules &amp; Perft Inspector</span>
+            <button id="runPerftBtn" class="secondary-btn">Run Perft(1-3)</button>
+          </div>
+          <div id="testInspectorOutput" class="inspector-box"></div>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
